@@ -5,10 +5,27 @@ export async function getActivities() {
   try {
     const response = await fetch(API + "/activities");
     const result = await response.json();
+    console.log("Activities loaded:", result.length); // debug
     return result;
   } catch (e) {
     console.error(e);
     return [];
+  }
+}
+
+/** Fetches a single activity by ID from the API. */
+export async function getActivity(id) {
+  try {
+    const response = await fetch(API + "/activities/" + id);
+    if (!response.ok) {
+      const result = await response.json();
+      throw Error(result.message);
+    }
+    const result = await response.json();
+    return result;
+  } catch (e) {
+    console.error(e);
+    throw e;
   }
 }
 
@@ -45,6 +62,7 @@ export async function deleteActivity(token, id) {
     throw Error("You must be signed in to delete an activity.");
   }
 
+  // TODO: add confirmation dialog here?
   const response = await fetch(API + "/activities/" + id, {
     method: "DELETE",
     headers: { Authorization: "Bearer " + token },

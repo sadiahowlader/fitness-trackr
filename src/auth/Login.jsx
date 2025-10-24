@@ -1,43 +1,50 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
-import { usePage } from "../layout/PageContext";
 
 /** A form that allows users to log into an existing account. */
 export default function Login() {
   const { login } = useAuth();
-  const { setPage } = usePage();
+  const navigate = useNavigate();
 
-  const [error, setError] = useState(null);
-
-  const tryLogin = async (formData) => {
-    setError(null);
+  const [err, setErr] = useState(null); // shorter variable name
+  
+  const handleLogin = async (formData) => {
+    setErr(null);
 
     const username = formData.get("username");
     const password = formData.get("password");
+    
+    console.log("Login attempt for:", username);
+    
     try {
       await login({ username, password });
-      setPage("activities");
+      console.log("Login successful!");
+      navigate("/activities");
     } catch (e) {
-      setError(e.message);
+      console.log("Login error:", e.message);
+      setErr(e.message);
     }
   };
 
   return (
     <>
       <h1>Log in to your account</h1>
-      <form action={tryLogin}>
+      <form action={handleLogin}>
         <label>
           Username
           <input type="text" name="username" required />
         </label>
+
         <label>
           Password
           <input type="password" name="password" required />
         </label>
+
         <button>Login</button>
-        {error && <p role="alert">{error}</p>}
+        {err && <p style={{ color: "red" }}>{err}</p>}
       </form>
-      <a onClick={() => setPage("register")}>Need an account? Register here.</a>
+      <Link to="/register">Need an account? Register here.</Link>
     </>
   );
 }

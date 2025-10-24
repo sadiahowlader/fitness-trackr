@@ -1,8 +1,13 @@
-import { useState } from "react";
-import { deleteActivity } from "../api/activities";
-import { useAuth } from "../auth/AuthContext";
+import { Link } from "react-router-dom";
 
 export default function ActivityList({ activities, syncActivities }) {
+  console.log("Rendering ActivityList with", activities.length, "activities");
+  
+  // Check if activities array is empty
+  if (activities.length === 0) {
+    return <p>No activities found. Create one!</p>;
+  }
+
   return (
     <ul>
       {activities.map((activity) => (
@@ -16,27 +21,18 @@ export default function ActivityList({ activities, syncActivities }) {
   );
 }
 
-function ActivityListItem({ activity, syncActivities }) {
-  const { token } = useAuth();
-
-  const [error, setError] = useState(null);
-
-  const tryDelete = async () => {
-    setError(null);
-
-    try {
-      await deleteActivity(token, activity.id);
-      syncActivities();
-    } catch (e) {
-      setError(e.message);
-    }
+function ActivityListItem({ activity }) {
+  // Could probably make this more efficient but it works
+  const handleClick = () => {
+    console.log("Clicked on activity:", activity.name);
   };
 
   return (
     <li>
-      <p>{activity.name}</p>
-      {token && <button onClick={tryDelete}>Delete</button>}
-      {error && <p role="alert">{error}</p>}
+      <Link to={`/activities/${activity.id}`} onClick={handleClick}>
+        <p>{activity.name}</p>
+        {/* <p>{activity.description}</p> */} {/* Maybe show description later? */}
+      </Link>
     </li>
   );
 }
